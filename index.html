@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hsu Lae Yee phyo's Christmas Magic</title>
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#030714;color:#fff}
+  body{font-family:Georgia,serif}
+  #world{position:fixed;inset:0}
+  .message{position:fixed;inset:0;display:flex;align-items:flex-start;justify-content:center;text-align:center;pointer-events:none;padding:7vh 16px 0}
+  .copy{max-width:800px;opacity:0;transform:translateY(16px);animation:reveal 2s ease 5.6s forwards}
+  .small{font:11px Arial,sans-serif;letter-spacing:.48em;text-transform:uppercase;color:#b9d8ff}
+  h1{font-weight:400;font-size:clamp(38px,7vw,78px);line-height:1.05;margin:14px 0 8px;color:#fff2c9;text-shadow:0 0 24px #f4bd68,0 0 55px #e69b48}
+  .sub{font:clamp(12px,2vw,16px) Arial,sans-serif;letter-spacing:.17em;color:#d6e5ff}
+  .bottom{position:fixed;bottom:24px;left:0;right:0;text-align:center;font:11px Arial,sans-serif;letter-spacing:.22em;color:#d9e8ff;opacity:.78;pointer-events:none}
+  .actions{position:fixed;right:16px;bottom:16px;display:flex;gap:8px}
+  button{border:1px solid #c9dcff66;background:#0b173bb8;color:white;border-radius:30px;padding:11px 16px;font:12px Arial;cursor:pointer;backdrop-filter:blur(8px)}
+  button:hover{background:#243b70}
+  #intro{position:fixed;inset:0;display:grid;place-items:center;background:radial-gradient(ellipse,#142451 0%,#050b1b 58%,#02040d 100%);z-index:3;transition:opacity 1.6s ease}
+  #intro.hide{opacity:0;pointer-events:none}
+  .introbox{text-align:center;padding:24px}
+  .introbox .magic{font:11px Arial,sans-serif;letter-spacing:.5em;color:#c4d9ff}
+  .introbox h2{font-size:clamp(34px,6vw,64px);font-weight:400;color:#fff0c6;margin:16px 0;text-shadow:0 0 30px #e7b45e}
+  .introbox p{font:13px Arial,sans-serif;color:#c5d6f1;letter-spacing:.12em}
+  .introbox button{margin-top:20px;padding:14px 24px;border-color:#f6d58c;color:#ffe8b1}
+  @keyframes reveal{to{opacity:1;transform:translateY(0)}}
+  @media(prefers-reduced-motion:reduce){.copy{animation:none;opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div id="world"></div>
+<div class="message"><div class="copy">
+  <div class="small">A little magic, made just for you</div>
+  <h1>Merry Christmas, Hsu Lae Yee phyo</h1>
+  <div class="sub">MAY YOUR DREAMS SHINE BRIGHTER THAN THE STARS</div>
+</div></div>
+<div class="bottom">A CHRISTMAS WISH FROM YOUR DIGITAL SANTA ✦</div>
+<div class="actions">
+  <button id="music">♫ Play Christmas song</button>
+  <button id="again">↻ Create magic again</button>
+</div>
+<div id="intro"><div class="introbox">
+  <div class="magic">CHRISTMAS EVE · 2026</div>
+  <h2>A little Christmas magic</h2>
+  <p>Watch the light become a Christmas tree…</p>
+  <button id="start">✦ Make the magic ✦</button>
+</div></div>
+<script type="module">
+import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js";
+
+const host=document.querySelector("#world");
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x030714);
+scene.fog=new THREE.FogExp2(0x030714,.022);
+const camera=new THREE.PerspectiveCamera(48,innerWidth/innerHeight,.1,100);
+camera.position.set(0,5.1,16);
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(innerWidth,innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure=1.35;
+host.appendChild(renderer.domElement);
+
+scene.add(new THREE.HemisphereLight(0x9bbcff,0x171126,1.5));
+const key=new THREE.PointLight(0xffc96f,100,30);key.position.set(0,7,5);scene.add(key);
+const blue=new THREE.PointLight(0x4c8dff,70,24);blue.position.set(-6,4,-4);scene.add(blue);
+const floor=new THREE.Mesh(new THREE.CircleGeometry(24,80),new THREE.MeshStandardMaterial({color:0x101d36,roughness:.7,metalness:.15}));
+floor.rotation.x=-Math.PI/2;floor.position.y=-.1;scene.add(floor);
+
+// A field of tiny magical particles that spiral inward to form the tree.
+const COUNT=5600;
+const positions=new Float32Array(COUNT*3);
+const starts=new Float32Array(COUNT*3);
+const targets=new Float32Array(COUNT*3);
+const sizes=new Float32Array(COUNT);
+for(let i=0;i<COUNT;i++){
+  const a=Math.random()*Math.PI*2, r=7+Math.random()*9, y=Math.random()*12-1;
+  starts[i*3]=Math.cos(a)*r;starts[i*3+1]=y;starts[i*3+2]=Math.sin(a)*r-2;
+  const h=Math.random()*6.5;
+  const radius=(1-h/7)*2.65;
+  const ang=Math.random()*Math.PI*2;
+  const rr=radius*Math.sqrt(Math.random());
+  targets[i*3]=Math.cos(ang)*rr;
+  targets[i*3+1]=h+.35;
+  targets[i*3+2]=Math.sin(ang)*rr;
+  positions[i*3]=starts[i*3];positions[i*3+1]=starts[i*3+1];positions[i*3+2]=starts[i*3+2];
+  sizes[i]=Math.random();
+}
+const geo=new THREE.BufferGeometry();
+geo.setAttribute("position",new THREE.BufferAttribute(positions,3));
+const particleMat=new THREE.PointsMaterial({color:0xffd98b,size:.055,transparent:true,opacity:.95,blending:THREE.AdditiveBlending,depthWrite:false});
+const magic=new THREE.Points(geo,particleMat);scene.add(magic);
+
+// The tree's layers fade in as the particles gather.
+const tree=new THREE.Group();scene.add(tree);
+const greens=[0x07533d,0x08704b,0x0b5c43,0x0b4939];
+const layers=[];
+for(let i=0;i<4;i++){
+  const cone=new THREE.Mesh(new THREE.ConeGeometry(2.45-i*.43,2.7-i*.22,12),new THREE.MeshStandardMaterial({color:greens[i],roughness:.55,metalness:.08,transparent:true,opacity:0}));
+  cone.position.y=.85+i*1.25;cone.scale.set(.01,.01,.01);tree.add(cone);layers.push(cone);
+}
+const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.28,.38,1.2,10),new THREE.MeshStandardMaterial({color:0x70472e,roughness:.9,transparent:true,opacity:0}));
+trunk.position.y=-.15;tree.add(trunk);
+
+// A bright star assembled from a custom five-point shape.
+const shape=new THREE.Shape();
+for(let i=0;i<10;i++){const r=i%2===0?.72:.31,a=Math.PI/2+i*Math.PI/5,x=Math.cos(a)*r,y=Math.sin(a)*r;if(i===0)shape.moveTo(x,y);else shape.lineTo(x,y)}
+shape.closePath();
+const star=new THREE.Mesh(new THREE.ExtrudeGeometry(shape,{depth:.14,bevelEnabled:true,bevelThickness:.06,bevelSize:.04,bevelSegments:3}),new THREE.MeshStandardMaterial({color:0xffe4a0,emissive:0xffb52e,emissiveIntensity:2.6,metalness:.3,roughness:.2}));
+star.position.set(0,7.05,0);star.scale.setScalar(.001);tree.add(star);
+const starLight=new THREE.PointLight(0xffd16e,0,12);starLight.position.set(0,7,1);scene.add(starLight);
+
+// Floating ornaments and little lights, initially invisible.
+const decor=new THREE.Group();tree.add(decor);
+const ballColors=[0xffd16d,0xe94b67,0x7ecbff,0xf8f1df];
+for(let i=0;i<48;i++){
+  const y=.55+Math.random()*5.9,rad=2.35*(1-y/7)+.12,a=Math.random()*Math.PI*2;
+  const ball=new THREE.Mesh(new THREE.SphereGeometry(.075+Math.random()*.055,14,12),new THREE.MeshStandardMaterial({color:ballColors[i%4],metalness:.65,roughness:.2,emissive:ballColors[i%4],emissiveIntensity:.35}));
+  ball.position.set(Math.cos(a)*rad,y,Math.sin(a)*rad);ball.scale.setScalar(.001);decor.add(ball);
+}
+const garlandPts=[];
+for(let i=0;i<=240;i++){let t=i/240,y=.45+t*6.15,r=2.48*(1-t)+.08,a=t*Math.PI*2*5;garlandPts.push(new THREE.Vector3(Math.cos(a)*r,y,Math.sin(a)*r))}
+const garland=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(garlandPts),400,.025,6,false),new THREE.MeshStandardMaterial({color:0xffd16b,emissive:0xffa72b,emissiveIntensity:2,transparent:true,opacity:0}));
+decor.add(garland);
+
+// A name ornament, drawn onto a texture and hung in front of the tree.
+const canvas=document.createElement("canvas");canvas.width=1024;canvas.height=256;
+const ctx=canvas.getContext("2d");
+ctx.clearRect(0,0,1024,256);
+ctx.fillStyle="#fff0bd";ctx.font="bold 112px Georgia";ctx.textAlign="center";ctx.textBaseline="middle";
+ctx.shadowColor="#ffba4a";ctx.shadowBlur=28;ctx.fillText("Hsu Lae Yee phyo",512,128);
+const nameTex=new THREE.CanvasTexture(canvas);
+const nameSign=new THREE.Mesh(new THREE.PlaneGeometry(3.4,.85),new THREE.MeshBasicMaterial({map:nameTex,transparent:true,side:THREE.DoubleSide,opacity:0}));
+nameSign.position.set(0,2.85,2.42);tree.add(nameSign);
+
+// Snow in foreground and background.
+const SNOW=1800,snowPos=new Float32Array(SNOW*3),snowSpeed=new Float32Array(SNOW);
+for(let i=0;i<SNOW;i++){snowPos[i*3]=(Math.random()-.5)*32;snowPos[i*3+1]=Math.random()*17;snowPos[i*3+2]=(Math.random()-.5)*25;snowSpeed[i]=.35+Math.random()*.9}
+const snowGeo=new THREE.BufferGeometry();snowGeo.setAttribute("position",new THREE.BufferAttribute(snowPos,3));
+const snow=new THREE.Points(snowGeo,new THREE.PointsMaterial({color:0xd9eaff,size:.045,transparent:true,opacity:.8}));scene.add(snow);
+
+// Distant starfield
+const starsGeo=new THREE.BufferGeometry(),starPos=[];
+for(let i=0;i<700;i++){starPos.push((Math.random()-.5)*60,Math.random()*25-2,(Math.random()-.5)*45-10)}
+starsGeo.setAttribute("position",new THREE.Float32BufferAttribute(starPos,3));
+scene.add(new THREE.Points(starsGeo,new THREE.PointsMaterial({color:0x9ebfff,size:.035,transparent:true,opacity:.7})));
+
+let started=false,progress=0,paused=false,last=0;
+const clock=new THREE.Clock();
+function smooth(t){return t<0?0:t>1?1:t*t*(3-2*t)}
+function animate(){
+ requestAnimationFrame(animate);
+ const dt=Math.min(clock.getDelta(),.04);
+ if(started&&!paused){progress=Math.min(1,progress+dt/8.5);last+=dt}
+ const p=smooth(progress);
+ // Particles fly from the night sky into the tree's conical silhouette.
+ for(let i=0;i<COUNT;i++){
+   const wobble=(1-p)*.35;
+   positions[i*3]=THREE.MathUtils.lerp(starts[i*3],targets[i*3],p)+Math.sin(last*1.5+i)*wobble;
+   positions[i*3+1]=THREE.MathUtils.lerp(starts[i*3+1],targets[i*3+1],p)+Math.cos(last+i*.2)*wobble;
+   positions[i*3+2]=THREE.MathUtils.lerp(starts[i*3+2],targets[i*3+2],p);
+ }
+ geo.attributes.position.needsUpdate=true;
+ layers.forEach((m,i)=>{let q=smooth((progress-(.18+i*.1))/.24);m.scale.setScalar(.01+q*.99);m.material.opacity=q});
+ trunk.material.opacity=smooth(progress/.22);
+ const starP=smooth((progress-.58)/.3);star.scale.setScalar(.001+starP*.999);star.rotation.y=last*.55;starLight.intensity=starP*(35+Math.sin(last*3)*8);
+ decor.children.forEach((o,i)=>{if(o.geometry.type==="TubeGeometry")o.material.opacity=smooth((progress-.73)/.2);else o.scale.setScalar(.001+smooth((progress-.68)/.24)*.999)});
+ nameSign.material.opacity=smooth((progress-.83)/.16);
+ tree.rotation.y=Math.sin(last*.22)*.035;
+ const sp=snowGeo.attributes.position.array;
+ for(let i=0;i<SNOW;i++){sp[i*3+1]-=snowSpeed[i]*dt;if(sp[i*3+1]<-.2){sp[i*3+1]=17;sp[i*3]=(Math.random()-.5)*32}}
+ snowGeo.attributes.position.needsUpdate=true;
+ key.intensity=1.5+p*1.1;
+ renderer.render(scene,camera);
+}
+animate();
+
+async function restart(){
+ started=true;progress=0;last=0;paused=false;
+ document.querySelector("#intro").classList.add("hide");
+ // Browsers allow audio after a user gesture, so start the Christmas melody here.
+ if(!musicPlaying){
+   await startMusic();
+   document.querySelector("#music").textContent="♫ Stop Christmas song";
+ }
+}
+document.querySelector("#start").addEventListener("click",restart);
+document.querySelector("#again").addEventListener("click",()=>{
+ document.querySelector("#intro").classList.remove("hide");
+ document.querySelector("#intro p").textContent="The magic is ready to begin again…";
+});
+document.querySelector("#music").addEventListener("click",async e=>{
+ if(musicPlaying){stopMusic();e.currentTarget.textContent="♫ Play Christmas song";return}
+ await startMusic();e.currentTarget.textContent="♫ Stop Christmas song";
+});
+
+// Original, synthesized Christmas-style melody (no external audio file).
+let audio=null,musicPlaying=false,melodyTimer=null,step=0;
+const melody=[659.25,659.25,659.25,0,659.25,659.25,659.25,0,659.25,783.99,523.25,587.33,659.25,0,0,0,698.46,698.46,698.46,698.46,698.46,659.25,659.25,659.25,659.25,587.33,587.33,659.25,587.33,0,783.99];
+function bell(freq){
+ if(!freq)return;
+ const now=audio.currentTime,osc=audio.createOscillator(),gain=audio.createGain();
+ osc.type="sine";osc.frequency.setValueAtTime(freq,now);
+ const overtone=audio.createOscillator(),g2=audio.createGain();overtone.type="sine";overtone.frequency.value=freq*2.01;
+ gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(.13,now+.025);gain.gain.exponentialRampToValueAtTime(.0001,now+.9);
+ g2.gain.setValueAtTime(.0001,now);g2.gain.exponentialRampToValueAtTime(.035,now+.02);g2.gain.exponentialRampToValueAtTime(.0001,now+.5);
+ osc.connect(gain);gain.connect(audio.destination);overtone.connect(g2);g2.connect(audio.destination);osc.start(now);overtone.start(now);osc.stop(now+1);overtone.stop(now+.6);
+}
+async function startMusic(){
+ audio ||= new (window.AudioContext||window.webkitAudioContext)();await audio.resume();
+ musicPlaying=true;step=0;bell(melody[step++]);
+ melodyTimer=setInterval(()=>{bell(melody[step%melody.length]);step++},360);
+}
+function stopMusic(){musicPlaying=false;clearInterval(melodyTimer)}
+addEventListener("resize",()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,2))});
+</script>
+</body>
+</html>
